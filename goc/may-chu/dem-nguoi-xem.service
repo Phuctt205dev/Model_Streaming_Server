@@ -1,0 +1,26 @@
+# ==============================================================
+# dem-nguoi-xem.service  ·  LÀM THÊM B: chạy nền script đếm người xem
+# --------------------------------------------------------------
+# Nơi đặt trên máy chủ:  /etc/systemd/system/dem-nguoi-xem.service
+# Bật:      sudo systemctl daemon-reload && sudo systemctl enable --now dem-nguoi-xem
+# Xem:      systemctl status dem-nguoi-xem      ·      journalctl -u dem-nguoi-xem -n 20
+# Tắt hẳn:  sudo systemctl disable --now dem-nguoi-xem
+#
+# Chạy bằng user "nginx" (user mà nginx dùng, không phải root): chỉ cần đọc file log
+# và ghi vào thư mục /var/www/html/so-lieu (thư mục này giao cho user nginx).
+# Tài liệu: https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html
+# ==============================================================
+
+[Unit]
+Description=Dem so nguoi dang xem livestream (doc /var/log/nginx/dem-xem.log)
+After=nginx.service
+
+[Service]
+User=nginx
+ExecStart=/usr/bin/python3 /opt/dem-nguoi-xem/dem_nguoi_xem.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

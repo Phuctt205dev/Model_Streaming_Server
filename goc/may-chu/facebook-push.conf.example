@@ -1,0 +1,19 @@
+# MẪU cho /etc/nginx/facebook-push.conf  (file THẬT chứa khóa: quyền 600, không đưa lên git)
+# Được gọi trong application live bằng:  include /etc/nginx/facebook-push.conf;
+#
+# Facebook chỉ nhận RTMPS (có mã hóa), nginx-rtmp chỉ đẩy được RTMP thường, nên
+# dùng exec_push: mỗi khi có người phát lên "live", nginx chạy FFmpeg lấy luồng
+# rồi gửi lên Facebook qua rtmps. FFmpeg trên máy chủ phải có giao thức rtmps
+# (kiểm tra: ffmpeg -hide_banner -protocols | grep rtmps).
+#
+# Khóa lấy ở Facebook Live Producer → Phần mềm phát trực tiếp. Nên bật
+# "khóa cố định" (Persistent stream key) để không phải đổi khóa mỗi buổi.
+#
+# Cách tạo file thật mà không để khóa hiện trên màn hình (chạy trên máy chủ):
+#   read -rsp "Dan khoa Facebook roi Enter: " FBKEY; echo
+#   sudo install -m 600 -o root -g root /dev/null /etc/nginx/facebook-push.conf
+#   printf 'exec_push /usr/bin/ffmpeg -loglevel error -i rtmp://127.0.0.1:1935/$app/$name -c copy -f flv rtmps://live-api-s.facebook.com:443/rtmp/%s;\n' "$FBKEY" | sudo tee /etc/nginx/facebook-push.conf > /dev/null
+#   unset FBKEY
+#   sudo /usr/sbin/nginx -t && sudo systemctl reload nginx
+
+exec_push /usr/bin/ffmpeg -loglevel error -i rtmp://127.0.0.1:1935/$app/$name -c copy -f flv rtmps://live-api-s.facebook.com:443/rtmp/<KHOA_FACEBOOK>;

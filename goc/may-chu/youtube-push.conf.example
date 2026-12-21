@@ -1,0 +1,12 @@
+# MẪU cho /etc/nginx/youtube-push.conf  (file THẬT chứa khóa: quyền 600, không đưa lên git)
+# Được gọi trong application live bằng:  include /etc/nginx/youtube-push.conf;
+# Khóa lấy ở YouTube Studio → Phát trực tiếp. Thay <KHOA_YOUTUBE> bằng khóa thật.
+#
+# Cách tạo file thật mà không để khóa hiện trên màn hình (chạy trên máy chủ):
+#   read -rsp "Dan khoa YouTube roi Enter: " YTKEY; echo
+#   sudo install -m 600 -o root -g root /dev/null /etc/nginx/youtube-push.conf
+#   printf 'push rtmp://a.rtmp.youtube.com/live2/%s;\n' "$YTKEY" | sudo tee /etc/nginx/youtube-push.conf > /dev/null
+#   unset YTKEY
+#   sudo /usr/sbin/nginx -t && sudo systemctl restart nginx
+
+push rtmp://a.rtmp.youtube.com/live2/<KHOA_YOUTUBE>;

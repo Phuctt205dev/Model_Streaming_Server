@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Video nhiều chất lượng (Adaptive HLS)</title>
+  <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet">
+</head>
+<body>
+  <h2>Video nhiều chất lượng (Adaptive HLS)</h2>
+  <video id="player" class="video-js" controls preload="auto" width="800" height="450">
+    <source src="/vod/adaptive/master.m3u8" type="application/x-mpegURL">
+  </video>
+  <p>Chọn chất lượng: <span id="buttons"></span></p>
+  <p id="info"></p>
+
+  <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+  <script>
+    var player = videojs('player', {
+      html5: { vhs: { overrideNative: true, limitRenditionByPlayerDimensions: false }, nativeAudioTracks: false, nativeVideoTracks: false }
+    });
+    var chosen = 0;   // 0 = tự động
+
+    function vhs() {
+      var tech = player.tech(true);
+      return tech && tech.vhs;
+    }
+
+    function choose(height) {
+      chosen = height;
+      var list = vhs().representations();
+      for (var i = 0; i < list.length; i++) {
+        list[i].enabled(height === 0 || list[i].height === height);
+      }
+      drawButtons();
+    }
+
+    function drawButtons() {
+      var box = document.getElementById('buttons');
+      box.innerHTML = '';
+      var heights = vhs().representations().map(function (r) { return r.height; });
+      heights.sort(function (a, b) { return b - a; });
+      [0].concat(heights).forEach(function (h) {
+        var b = document.createElement('button');
+        b.textContent = (h === 0 ? 'Tự động' : h + 'p') + (h === chosen ? ' ✓' : '');
+        b.onclick = function () { choose(h); };
+        box.appendChild(b);
+      });
+    }
+
+    player.one('loadedmetadata', drawButtons);
+
+    setInterval(function () {
+      var v = vhs();
+      if (!v || !player.videoHeight()) return;
+      document.getElementById('info').textContent =
+        'Đang hiển thị: ' + player.videoHeight() + 'p. Tốc độ mạng đo được: ' +
+        (v.bandwidth / 1000000).toFixed(1) + ' Mb/s';
+    }, 1000);
+  </script>
+</body>
+</html>

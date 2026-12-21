@@ -1,0 +1,688 @@
+/* ==============================================================
+   giao-dien.css  ·  KHỐI 1: Kiểu dáng chung của cả trang
+   --------------------------------------------------------------
+   File này quyết định trang TRÔNG như thế nào: màu, cỡ chữ,
+   khoảng cách, cách xếp trên máy tính và điện thoại.
+   File này KHÔNG làm tính năng nào chạy (việc đó ở thư mục js/).
+
+   Các phần trong file:
+     1. Màu sắc và cỡ chữ   ← muốn đổi màu thì sửa ở đây
+     2. Đầu trang
+     3. Thanh 4 nút mục
+     4. Khung của mỗi mục
+     5. Thành phần dùng chung (hộp ghi chú, ô địa chỉ, nút)
+     6. Chân trang
+     7. Điều chỉnh cho điện thoại
+     8. Mục "Video có sẵn"          (Khối 2)
+     9. Mục "Trực tiếp"             (Khối 3)
+    10. Mục "Thống kê"              (Khối 4)
+    11. Mục "Bản ghi"               (Khối 5)
+    12. Làm thêm: thư viện video (C), người đang xem (B)
+   ============================================================== */
+
+
+/* ---------- 1. MÀU SẮC VÀ CỠ CHỮ ---------- */
+:root {
+  --mau-nen:      #f5f6f8;   /* nền toàn trang */
+  --mau-the:      #ffffff;   /* nền các khung */
+  --mau-chu:      #1d2129;   /* chữ chính */
+  --mau-chu-phu:  #5c6370;   /* chữ phụ, lời giới thiệu */
+  --mau-vien:     #e2e5ea;   /* đường viền */
+  --mau-nhan:     #1a66d2;   /* MÀU NHẤN: nút, mục đang chọn */
+  --mau-nhan-nhat:#e8f0fc;   /* màu nhấn nhạt, khi rê chuột */
+  --mau-live:     #d93025;   /* chấm đỏ "đang phát" */
+
+  --bo-goc:       12px;      /* độ bo tròn góc khung */
+  --rong-toi-da:  960px;     /* bề ngang tối đa của trang */
+  --phong-chu:    system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --phong-ma:     ui-monospace, Consolas, "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--mau-nen);
+  color: var(--mau-chu);
+  font-family: var(--phong-chu);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* Giữ nội dung ở giữa, không tràn quá rộng */
+.khung {
+  max-width: var(--rong-toi-da);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+code {
+  font-family: var(--phong-ma);
+  font-size: 0.9em;
+}
+
+
+/* ---------- 2. ĐẦU TRANG ---------- */
+.dau-trang {
+  background: var(--mau-the);
+  border-bottom: 1px solid var(--mau-vien);
+}
+.dau-trang .khung {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 64px;
+}
+.ten-trang {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.logo {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--mau-nhan);
+  color: #fff;
+  font-size: 0.85rem;
+}
+.phu-de {
+  color: var(--mau-chu-phu);
+  font-size: 0.9rem;
+}
+
+
+/* ---------- 3. THANH 4 NÚT MỤC ---------- */
+.thanh-muc {
+  display: flex;
+  gap: 8px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.nut-muc {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--mau-chu);
+  background: var(--mau-the);
+  border: 1px solid var(--mau-vien);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.nut-muc:hover { border-color: var(--mau-nhan); }
+.nut-muc:focus-visible { outline: 3px solid var(--mau-nhan); outline-offset: 2px; }
+
+/* Nút của mục đang mở: tô màu nhấn */
+.nut-muc.dang-chon {
+  color: #fff;
+  background: var(--mau-nhan);
+  border-color: var(--mau-nhan);
+}
+
+/* Chấm đỏ nhấp nháy trên nút "Trực tiếp" khi có người phát */
+.cham-live {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mau-live);
+  animation: nhap-nhay 1.4s infinite;
+}
+.nut-muc.dang-chon .cham-live { background: #fff; }
+@keyframes nhap-nhay { 50% { opacity: 0.3; } }
+
+
+/* ---------- 4. KHUNG CỦA MỖI MỤC ---------- */
+.muc {
+  background: var(--mau-the);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-goc);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.muc h1 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+}
+.gioi-thieu {
+  margin: 0 0 20px;
+  color: var(--mau-chu-phu);
+}
+
+/* Ô nét đứt đánh dấu chỗ chưa lắp khối */
+.cho-trong {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--mau-chu-phu);
+  border: 2px dashed var(--mau-vien);
+  border-radius: var(--bo-goc);
+}
+
+
+/* ---------- 5. THÀNH PHẦN DÙNG CHUNG ---------- */
+
+/* Hộp ghi chú nền xám nhạt (ví dụ: "Xem bằng VLC") */
+.hop {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--mau-nen);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-goc);
+}
+.hop-tieu-de {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+/* Ô địa chỉ + nút Chép nằm cạnh nhau */
+.o-dia-chi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.o-dia-chi code {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 8px 12px;
+  background: var(--mau-the);
+  border: 1px solid var(--mau-vien);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* Nút thường (viền màu nhấn) và nút chính (tô màu nhấn) */
+.nut {
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--mau-nhan);
+  background: var(--mau-the);
+  border: 1px solid var(--mau-nhan);
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.nut:hover { background: var(--mau-nhan-nhat); }
+.nut:focus-visible { outline: 3px solid var(--mau-nhan); outline-offset: 2px; }
+.nut.chinh { color: #fff; background: var(--mau-nhan); }
+
+/* Khung cảnh báo màu cam */
+.canh-bao {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  color: #7a4b00;
+  background: #fff4e5;
+  border: 1px solid #f5c26b;
+  border-radius: var(--bo-goc);
+}
+
+
+/* ---------- 6. CHÂN TRANG ---------- */
+.chan-trang {
+  padding: 8px 16px 32px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--mau-chu-phu);
+}
+
+
+/* ---------- 7. ĐIỆN THOẠI (màn hình hẹp hơn 600px) ---------- */
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .thanh-muc {                 /* 4 nút xếp thành 2 hàng */
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .muc { padding: 16px; }
+}
+
+
+/* ---------- 8. MỤC "VIDEO CÓ SẴN" (Khối 2) ---------- */
+
+/* Khung bo góc chứa video */
+.khung-video {
+  overflow: hidden;
+  background: #000;
+  border-radius: var(--bo-goc);
+}
+
+/* Hàng "Chất lượng: (Tự động) (720p) ..." */
+.dong-chat-luong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+}
+.nhan { font-weight: 600; }
+.nhom-nut {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--mau-chu-phu);
+}
+.nut-chon {
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--mau-chu);
+  background: var(--mau-the);
+  border: 1px solid var(--mau-vien);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.nut-chon:hover { border-color: var(--mau-nhan); }
+.nut-chon:focus-visible { outline: 3px solid var(--mau-nhan); outline-offset: 2px; }
+.nut-chon.dang-chon {
+  color: #fff;
+  background: var(--mau-nhan);
+  border-color: var(--mau-nhan);
+}
+
+/* Dòng "Đang hiển thị ..." và lời mẹo */
+.thong-tin {
+  margin: 12px 0 0;
+  font-weight: 600;
+}
+.ghi-chu {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: var(--mau-chu-phu);
+}
+
+/* Các bước làm theo, đánh số 1, 2, 3 */
+.cac-buoc {
+  margin: 12px 0 0;
+  padding-left: 22px;
+  font-size: 0.95rem;
+}
+
+/* Dòng ghi nguồn phim */
+.nguon {
+  margin: 16px 0 0;
+  font-size: 0.85rem;
+  color: var(--mau-chu-phu);
+}
+
+
+/* ---------- 9. MỤC "TRỰC TIẾP" (Khối 3) ---------- */
+
+/* Hàng tiêu đề: chữ "Trực tiếp" bên trái, nhãn trạng thái bên phải */
+.dau-muc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 4px;
+}
+.dau-muc h1 { margin: 0; }
+
+/* Nhãn "● Đang phát" (đỏ) / "○ Chưa có ai phát" (xám) */
+.nhan-trang-thai {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--mau-chu-phu);
+  background: var(--mau-nen);
+  border: 1px solid var(--mau-vien);
+  border-radius: 999px;
+}
+.nhan-trang-thai::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+.nhan-trang-thai.dang-phat {
+  color: var(--mau-live);
+  background: #fdecea;
+  border-color: #f5c2bd;
+}
+.nhan-trang-thai.dang-phat::before {
+  background: var(--mau-live);
+  border-color: var(--mau-live);
+  animation: nhap-nhay 1.4s infinite;
+}
+
+/* Màn chờ nền tối khi chưa có ai phát (cùng tỉ lệ 16:9 với video) */
+.man-cho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  padding: 16px;
+  text-align: center;
+  color: #c9ced6;
+  background: #1d2129;
+  border-radius: var(--bo-goc);
+}
+.man-cho p { margin: 4px 0; max-width: 420px; }
+.man-cho-tieu-de {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Phần bấm để mở / đóng (hướng dẫn OBS, YouTube) */
+.mo-rong {
+  margin-top: 16px;
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-goc);
+}
+.mo-rong > summary {
+  padding: 14px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style-position: inside;
+}
+.mo-rong > summary:hover { color: var(--mau-nhan); }
+.mo-rong > summary:focus-visible { outline: 3px solid var(--mau-nhan); outline-offset: 2px; border-radius: var(--bo-goc); }
+.mo-rong[open] > summary { border-bottom: 1px solid var(--mau-vien); }
+.mo-rong > :not(summary) { margin-left: 16px; margin-right: 16px; }
+.mo-rong > :last-child { margin-bottom: 16px; }
+.mo-rong p { margin-top: 12px; margin-bottom: 0; }
+.mo-rong .o-dia-chi { margin: 6px 0 4px; }
+.mo-rong .cac-buoc li { margin-bottom: 6px; }
+.mo-rong > a.nut { display: inline-block; margin-top: 8px; }
+/* Tiêu đề nhỏ bên trong phần mở/đóng (ví dụ "Cách 1", "Cách 2" của Larix) */
+.mo-rong .tieu-de-con {
+  margin: 18px 16px 0;
+  font-size: 1rem;
+  color: var(--mau-nhan);
+}
+
+/* Ô dán link YouTube + nút "Đổi video" */
+.o-nhap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.o-nhap input {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  border: 1px solid var(--mau-vien);
+  border-radius: 8px;
+}
+.o-nhap input:focus { outline: 3px solid var(--mau-nhan-nhat); border-color: var(--mau-nhan); }
+
+/* Dòng báo lỗi màu đỏ */
+.loi {
+  color: var(--mau-live);
+  font-size: 0.9rem;
+}
+
+/* Khung YouTube nhúng, tỉ lệ 16:9 */
+.khung-youtube {
+  margin-top: 12px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+  border-radius: var(--bo-goc);
+}
+.khung-youtube iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+
+/* ---------- 10. MỤC "THỐNG KÊ" (Khối 4) ---------- */
+
+/* 4 ô số tổng: 4 cột trên máy tính, 2 cột trên điện thoại */
+.o-so {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.the-so {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  background: var(--mau-nen);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-goc);
+}
+.the-so-nhan {
+  font-size: 0.85rem;
+  color: var(--mau-chu-phu);
+}
+.the-so-gia {
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tieu-de-nho {
+  margin: 24px 0 8px;
+  font-size: 1.05rem;
+}
+
+/* Bảng: màn hình hẹp thì kéo ngang trong khung, trang không bị tràn */
+.bang-cuon {
+  overflow-x: auto;
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-goc);
+}
+.mo-rong .bang-cuon { margin-top: 12px; }
+.bang {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.bang th,
+.bang td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--mau-vien);
+}
+.bang th {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--mau-chu-phu);
+  background: var(--mau-nen);
+}
+.bang tbody tr:last-child td { border-bottom: 0; }
+.bang td span,
+.bang td small { display: block; }
+.bang td span { font-weight: 600; }
+.bang td small { color: var(--mau-chu-phu); }
+.bang td.so { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bang td.gon span,
+.bang td.gon small { white-space: nowrap; }   /* không xuống dòng giữa "1280x720 · 30 fps" */
+.bang td.o-trong {
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--mau-chu-phu);
+}
+
+/* Danh sách giải thích các số */
+.giai-thich { margin: 12px 0 0; }
+.giai-thich dt { margin-top: 10px; font-weight: 600; }
+.giai-thich dd { margin: 2px 0 0; color: var(--mau-chu-phu); font-size: 0.95rem; }
+
+@media (max-width: 600px) {
+  .o-so { grid-template-columns: 1fr 1fr; }
+}
+
+
+/* ---------- 11. MỤC "BẢN GHI" (Khối 5) ---------- */
+
+/* Nhãn đỏ "● Đang ghi" dưới tên file */
+.bang td small.nhan-dang-ghi {
+  color: var(--mau-live);
+  font-weight: 600;
+}
+/* Cột nút "Tải về" không xuống dòng */
+.bang td .nut { display: inline-block; white-space: nowrap; }
+
+/* (E3) Các nút "▶ Xem", "Tải .mp4", "Tải .flv" nằm cạnh nhau */
+.nhom-nut-ban-ghi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* (E3) Dòng đang được xem: tô nền màu nhấn nhạt */
+.bang tr.hang-dang-xem td { background: var(--mau-nhan-nhat); }
+
+/* (E3) Khung xem lại bản ghi, nằm trên bảng */
+.khung-xem-ban-ghi {
+  margin-bottom: 16px;
+  padding: 12px;
+  background: var(--mau-nen);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-goc);
+}
+.dau-khung-xem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.khung-xem-ban-ghi video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+/* Danh sách gạch đầu dòng trong hộp ghi chú */
+ul.cac-buoc li { margin-bottom: 6px; }
+
+
+/* ---------- 12. LÀM THÊM ---------- */
+
+/* (C) Tên phim đang chọn, nằm trên khung video */
+.ten-phim-dang-xem {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+/* (C) Lưới thẻ phim: tự xếp 2–4 cột tùy bề ngang màn hình */
+.thu-vien {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+.the-phim {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  font: inherit;
+  text-align: left;
+  color: var(--mau-chu);
+  background: var(--mau-the);
+  border: 1px solid var(--mau-vien);
+  border-radius: var(--bo-goc);
+  cursor: pointer;
+}
+.the-phim:hover { border-color: var(--mau-nhan); }
+.the-phim:focus-visible { outline: 3px solid var(--mau-nhan); outline-offset: 2px; }
+.the-phim.dang-chon {
+  border-color: var(--mau-nhan);
+  box-shadow: 0 0 0 2px var(--mau-nhan) inset;
+  background: var(--mau-nhan-nhat);
+}
+/* Khung ảnh 16:9 nền tối, có chữ ▶ mờ khi chưa có ảnh */
+.anh-phim {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #1d2129;
+  border-radius: 8px;
+}
+.anh-phim::before {
+  content: "▶";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #5c6370;
+  font-size: 1.6rem;
+}
+.anh-phim img {
+  position: relative;          /* nằm đè lên chữ ▶ */
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Độ dài phim ở góc dưới phải, giống YouTube */
+.thoi-luong {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.75);
+  border-radius: 4px;
+}
+/* Nhãn "▶ Đang chọn" ở góc trên trái */
+.dang-xem {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 1px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--mau-nhan);
+  border-radius: 999px;
+}
+.ten-the { font-weight: 600; font-size: 0.95rem; }
+.the-phim small { font-size: 0.75rem; color: var(--mau-chu-phu); }
+
+/* (B) Nhóm nhãn ở đầu mục Trực tiếp: "👁 2 người đang xem" + "● Đang phát" */
+.nhom-nhan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.nhan-nguoi-xem {
+  padding: 4px 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--mau-nhan);
+  background: var(--mau-nhan-nhat);
+  border: 1px solid #c6d8f5;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}

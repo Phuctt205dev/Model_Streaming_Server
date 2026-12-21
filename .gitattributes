@@ -1,0 +1,4 @@
+# Luôn lưu kiểu xuống dòng Linux (LF): script .sh, .py, cấu hình nginx chạy trên Ubuntu
+* text=auto eol=lf
+*.png binary
+*.jpg binary

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<!-- ==================================================================
+     index.html  ·  TRANG CHÍNH của hệ thống Streaming
+     ------------------------------------------------------------------
+     Trang gồm 3 phần, xếp từ trên xuống:
+       1. Đầu trang + thanh 4 nút mục           (Khối 1)
+       2. Bốn mục, mỗi lần chỉ hiện một mục     (Khối 2 → 5)
+       3. Chân trang                            (Khối 1)
+
+     Mỗi mục có một file "bộ não" riêng trong thư mục js/,
+     số đầu tên file trùng với số khối.
+     ================================================================== -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hệ thống Streaming</title>
+
+  <!-- Video.js 8.10.0: trình phát video (tải từ Internet) -->
+  <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet">
+  <!-- Kiểu dáng của trang.
+       "?v=…" là SỐ PHIÊN BẢN: mỗi lần sửa css/ hoặc js/, đổi số này (ở đây
+       và ở cuối trang) để trình duyệt tự tải file mới, không dùng bản cũ đã lưu. -->
+  <link href="css/giao-dien.css?v=20261221a" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ============================================================
+       PHẦN 1 · ĐẦU TRANG VÀ THANH MỤC                    (Khối 1)
+       ============================================================ -->
+  <header class="dau-trang">
+    <div class="khung">
+      <div class="ten-trang"><span class="logo" aria-hidden="true">▶</span> Hệ thống Streaming</div>
+      <div class="phu-de">Project 3 · NT536</div>
+    </div>
+  </header>
+
+  <nav class="khung thanh-muc" role="tablist" aria-label="Các mục">
+    <button class="nut-muc" role="tab" data-muc="video">Video có sẵn</button>
+    <button class="nut-muc" role="tab" data-muc="truc-tiep">
+      Trực tiếp <span class="cham-live" id="cham-live" hidden title="Đang có người phát"></span>
+    </button>
+    <button class="nut-muc" role="tab" data-muc="ban-ghi">Bản ghi</button>
+    <button class="nut-muc" role="tab" data-muc="thong-ke">Thống kê</button>
+  </nav>
+
+  <main class="khung">
+
+    <!-- Chỉ hiện khi lỡ mở file trực tiếp trên Windows (xem js/1-chung.js) -->
+    <div class="canh-bao" id="canh-bao-file" hidden>
+      <b>Bạn đang mở file trực tiếp trên máy, nên video sẽ không phát.</b><br>
+      Hãy chép thư mục lên máy chủ rồi mở bằng địa chỉ web
+      (xem mục 4 và 6 trong <code>HUONG_DAN.md</code>).
+    </div>
+
+    <!-- ============================================================
+         MỤC 1 · VIDEO CÓ SẴN                  (Khối 2 · chức năng 1, 2, 8, 9)
+         ============================================================ -->
+    <section class="muc" id="muc-video" role="tabpanel">
+      <h1>Video có sẵn</h1>
+      <p class="gioi-thieu">Xem phim mẫu có sẵn trên máy chủ. Bạn có thể tự chọn chất lượng,
+        hoặc để máy tự chọn theo tốc độ mạng. Chọn phim khác ở <b>Thư viện video</b> bên dưới.</p>
+
+      <!-- Tên phim đang chọn: js/2-video-co-san.js đổi khi bấm phim khác -->
+      <p class="ten-phim-dang-xem" id="ten-phim-vod">Big Buck Bunny</p>
+
+      <!-- (a) Khung video: js/2-video-co-san.js gắn trình phát vào đây -->
+      <div class="khung-video">
+        <video id="trinh-phat-vod" class="video-js vjs-big-play-centered" controls preload="auto" playsinline></video>
+      </div>
+
+      <!-- (b) Nút chọn chất lượng: JS tự tạo sau khi video tải xong -->
+      <div class="dong-chat-luong">
+        <span class="nhan">Chất lượng:</span>
+        <div class="nhom-nut" id="nut-chat-luong">Đang tải…</div>
+      </div>
+      <p class="thong-tin" id="thong-tin-vod">Bấm ▶ để bắt đầu xem.</p>
+      <p class="ghi-chu" id="meo-chat-luong">Mẹo: sau khi đổi chất lượng, phần đã tải sẵn sẽ phát hết trước,
+        nên hình có thể mất vài giây mới đổi.</p>
+      <p class="nguon" id="nguon-phim">Phim: <i>Big Buck Bunny</i> · © Blender Foundation · giấy phép CC BY 3.0</p>
+
+      <!-- (b2) LÀM THÊM C · Thư viện video: js/2-video-co-san.js đọc danh sách phim
+           /vod/thu-vien/danh-sach.json (do may-chu/tao-thu-vien.sh tạo) rồi vẽ các thẻ phim.
+           Chưa có danh sách thì chỉ hiện Big Buck Bunny như trước. -->
+      <h2 class="tieu-de-nho">Thư viện video</h2>
+      <div class="thu-vien" id="thu-vien" role="list"></div>
+
+      <!-- (c) Xem phim Big Buck Bunny bằng VLC qua RTMP -->
+      <div class="hop">
+        <p class="hop-tieu-de">Xem bằng VLC (giao thức RTMP, phim Big Buck Bunny bản 320x180)</p>
+        <div class="o-dia-chi">
+          <code id="rtmp-vod" data-rtmp="/vod/BigBuckBunny_320x180.mp4"></code>
+          <button class="nut" type="button" data-chep="rtmp-vod">Chép</button>
+        </div>
+        <ol class="cac-buoc">
+          <li>Bấm <b>Chép</b> ở trên.</li>
+          <li>Mở VLC → <b>Media</b> → <b>Open Network Stream</b>.</li>
+          <li>Dán địa chỉ vào ô trống rồi bấm <b>Play</b>.</li>
+        </ol>
+      </div>
+
+      <p class="nguon">Các phim trong thư viện là phim mở của Blender Foundation, dùng theo giấy phép
+        Creative Commons (ghi công như dòng "Phim: …" dưới khung video).</p>
+    </section>
+
+    <!-- ============================================================
+         MỤC 2 · TRỰC TIẾP                     (Khối 3 · chức năng 3, 4, 5, 6, 7)
+         ============================================================ -->
+    <section class="muc" id="muc-truc-tiep" role="tabpanel" hidden>
+      <div class="dau-muc">
+        <h1>Trực tiếp</h1>
+        <div class="nhom-nhan">
+          <!-- LÀM THÊM B · Số người đang xem: chỉ hiện khi máy chủ có bộ đếm (may-chu/dem_nguoi_xem.py) -->
+          <span class="nhan-nguoi-xem" id="nguoi-xem-live" hidden></span>
+          <!-- Nhãn trạng thái: js/3-truc-tiep.js đổi thành "Đang phát" / "Chưa có ai phát" -->
+          <span class="nhan-trang-thai" id="trang-thai-live">Đang kiểm tra…</span>
+        </div>
+      </div>
+      <p class="gioi-thieu">Xem hình ảnh đang được phát trực tiếp từ OBS
+        (màn hình máy tính, webcam) hoặc từ điện thoại (app Larix Broadcaster).</p>
+
+      <!-- (a) Khung xem livestream: chỉ hiện khi có người đang phát -->
+      <div class="khung-video" id="vung-phat-live" hidden>
+        <video id="trinh-phat-live" class="video-js vjs-big-play-centered" controls muted playsinline preload="auto"></video>
+      </div>
+
+      <!-- (a2) LÀM THÊM A · Chọn chất lượng livestream. Chỉ hiện khi máy chủ đang tạo
+           bản 720p/480p/360p (may-chu/abr-exec.conf); không có thì phát bản gốc như trước. -->
+      <div class="dong-chat-luong" id="dong-chat-luong-live" hidden>
+        <span class="nhan">Chất lượng:</span>
+        <div class="nhom-nut" id="nut-chat-luong-live"></div>
+      </div>
+      <p class="thong-tin" id="thong-tin-live" hidden></p>
+
+      <!-- (b) Màn chờ: hiện khi chưa có ai phát -->
+      <div class="man-cho" id="man-cho-live">
+        <p class="man-cho-tieu-de">Chưa có ai phát</p>
+        <p>Bật OBS hoặc Larix theo hướng dẫn bên dưới. Trang tự kiểm tra lại mỗi 5 giây, có hình sẽ tự hiện.</p>
+      </div>
+      <p class="ghi-chu">Video bắt đầu ở chế độ tắt tiếng, bấm biểu tượng loa để nghe.
+        Hình chậm hơn thực tế khoảng 10–20 giây, đây là điều bình thường với HLS.</p>
+      <!-- (E2c) Tua lại livestream: máy chủ giữ 10 phút gần nhất (hls_playlist_length 10m) -->
+      <p class="ghi-chu"><b>Vào xem muộn?</b> Kéo thanh thời gian để <b>tua lại tối đa 10 phút</b>
+        vừa phát. Bấm chữ <b>LIVE</b> trên trình phát để quay về hiện tại.</p>
+
+      <!-- (c) Xem livestream bằng VLC qua RTMP -->
+      <div class="hop">
+        <p class="hop-tieu-de">Xem bằng VLC (giao thức RTMP)</p>
+        <div class="o-dia-chi">
+          <code id="rtmp-live-xem" data-rtmp="/live/stream"></code>
+          <button class="nut" type="button" data-chep="rtmp-live-xem">Chép</button>
+        </div>
+        <p class="ghi-chu">Cách mở giống mục Video có sẵn: VLC → <b>Media</b> →
+          <b>Open Network Stream</b> → dán → <b>Play</b>.</p>
+      </div>
+
+      <!-- (d) Hướng dẫn phát từ OBS: bấm tiêu đề để mở / đóng -->
+      <details class="mo-rong">
+        <summary>Cách phát từ OBS (màn hình máy tính hoặc webcam)</summary>
+        <ol class="cac-buoc">
+          <li>Mở OBS → <b>File</b> → <b>Settings</b> → chọn mục <b>Stream</b>.</li>
+          <li>Ở ô <b>Service</b>, chọn <b>Custom…</b></li>
+          <li>Ô <b>Server</b>: dán địa chỉ này
+            <div class="o-dia-chi">
+              <code id="obs-server" data-rtmp="/live"></code>
+              <button class="nut" type="button" data-chep="obs-server">Chép</button>
+            </div>
+          </li>
+          <li>Ô <b>Stream Key</b>: gõ chữ sau
+            <div class="o-dia-chi">
+              <code id="obs-key">stream</code>
+              <button class="nut" type="button" data-chep="obs-key">Chép</button>
+            </div>
+          </li>
+          <li>Bấm <b>OK</b>, rồi bấm <b>Start Streaming</b>. Đợi khoảng 10 giây,
+            khung xem phía trên sẽ tự hiện hình.</li>
+        </ol>
+        <p class="ghi-chu"><b>Muốn phát webcam?</b> Trong OBS, ở khung <b>Sources</b> bấm
+          <b>+</b> → <b>Video Capture Device</b> → chọn webcam.</p>
+        <p class="ghi-chu">Chữ <code>stream</code> chỉ là tên luồng trên máy chủ của mình,
+          không phải khóa YouTube.</p>
+      </details>
+
+      <!-- (d2) Hướng dẫn phát từ điện thoại bằng Larix Broadcaster (giống sơ đồ Project3.pdf trang 3).
+           Địa chỉ 192.168.137.1 là laptop trong mạng hotspot laptop phát cho điện thoại,
+           nên ghi cố định, không tự lấy theo địa chỉ trang như các ô khác. -->
+      <details class="mo-rong">
+        <summary>Cách phát từ điện thoại (Larix Broadcaster)</summary>
+        <p><b>Chuẩn bị chung:</b> laptop bật <b>Mobile Hotspot</b>, iPhone vào Wi-Fi đó.
+          Mở Larix lần đầu, iPhone hỏi quyền <b>mạng cục bộ</b> thì bấm <b>Cho phép</b>.
+          Thêm kết nối trong Larix: <b>⚙ → Connections → +</b>, chỉ bật một kết nối mỗi lần.</p>
+
+        <h3 class="tieu-de-con">Cách 1 · Điện thoại → OBS (giao thức SRT)</h3>
+        <ol class="cac-buoc">
+          <li>OBS: thêm nguồn <b>Media</b>, bỏ tích <b>Local File</b>, ô <b>Input</b> điền
+            <div class="o-dia-chi">
+              <code id="larix-obs-input">srt://192.168.137.1:9000?mode=listener</code>
+              <button class="nut" type="button" data-chep="larix-obs-input">Chép</button>
+            </div>
+            ô <b>Input Format</b> điền <code>mpegts</code>.</li>
+          <li>Larix: URL của kết nối
+            <div class="o-dia-chi">
+              <code id="larix-srt">srt://192.168.137.1:9000</code>
+              <button class="nut" type="button" data-chep="larix-srt">Chép</button>
+            </div>
+          </li>
+          <li>Larix bấm nút phát → hình điện thoại hiện trong OBS → OBS bấm <b>Start Streaming</b> như thường.</li>
+        </ol>
+
+        <h3 class="tieu-de-con">Cách 2 · Điện thoại → thẳng máy chủ (giao thức RTMP, không cần OBS)</h3>
+        <ol class="cac-buoc">
+          <li>OBS phải <b>đang không phát</b> (máy chủ mỗi lúc chỉ nhận một nguồn).</li>
+          <li>Larix: URL của kết nối
+            <div class="o-dia-chi">
+              <code id="larix-rtmp">rtmp://192.168.137.1:1935/live/stream</code>
+              <button class="nut" type="button" data-chep="larix-rtmp">Chép</button>
+            </div>
+          </li>
+          <li>Larix bấm nút phát. Đợi 10–15 giây, khung xem phía trên tự hiện hình.</li>
+        </ol>
+        <p class="ghi-chu">Cách 2 cần laptop đã <b>chuyển tiếp cổng 1935</b> trong VMware
+          (NAT Settings của VMnet8) vào máy chủ <code>192.168.152.154</code>.</p>
+        <p class="ghi-chu">Bản Larix miễn phí có chữ đóng dấu trên hình và giới hạn khoảng 60 phút mỗi lần phát.</p>
+      </details>
+
+      <!-- (e) Phát lại lên YouTube: dán link để xem ngay trên trang (giống PDF trang 11) -->
+      <details class="mo-rong">
+        <summary>Phát lại lên YouTube</summary>
+        <p>Máy chủ có thể đẩy tiếp luồng từ OBS lên YouTube Live. Việc bật hoặc tắt
+          nằm trong cấu hình máy chủ, trang này không bật được.</p>
+        <p>Khi đang phát lên YouTube, dán link buổi phát vào ô dưới để xem ngay tại đây.</p>
+        <form class="o-nhap" id="form-youtube">
+          <input id="o-youtube" type="text" autocomplete="off"
+                 placeholder="Dán link YouTube hoặc mã video"
+                 aria-label="Link hoặc mã video YouTube">
+          <button class="nut chinh" type="submit">Đổi video</button>
+        </form>
+        <p class="loi" id="loi-youtube" hidden>Không nhận ra link này. Hãy dán link dạng
+          youtube.com/watch?v=… hoặc youtube.com/live/…</p>
+        <div class="khung-youtube" id="khung-youtube" hidden></div>
+        <p class="ghi-chu">Nếu khung báo không phát được, có thể kênh chưa được YouTube cho nhúng
+          buổi live. Khi đó hãy xem trực tiếp trên YouTube:</p>
+        <a class="nut" href="https://studio.youtube.com" target="_blank" rel="noopener">Mở YouTube Studio ↗</a>
+      </details>
+
+      <!-- (f) Phát lại lên Facebook (chức năng 7). Không nhúng video vì buổi phát để "Chỉ mình tôi".
+           Máy chủ: exec_push gọi FFmpeg đẩy lên rtmps://…facebook.com (khóa cất ở file riêng, quyền 600) -->
+      <details class="mo-rong">
+        <summary>Phát lại lên Facebook</summary>
+        <p>Máy chủ cũng đẩy tiếp luồng lên Facebook Live. Facebook chỉ nhận đường truyền
+          <b>có mã hóa (RTMPS)</b>, nên máy chủ nhờ FFmpeg gửi lên thay vì gửi thẳng như YouTube.
+          Việc bật hoặc tắt nằm trong cấu hình máy chủ, trang này không bật được.</p>
+        <ol>
+          <li>Mở Facebook Live Producer (nút bên dưới), chọn nguồn là <b>phần mềm phát trực tiếp</b>
+            (Streaming software).</li>
+          <li>Kiểm tra <b>người xem</b> (ví dụ "Chỉ mình tôi") và <b>khóa cố định</b>
+            (Persistent stream key) đang bật.</li>
+          <li>Bật OBS hoặc Larix như bình thường. Đợi 10–30 giây, Live Producer hiện hình xem trước.</li>
+          <li>Bấm <b>Phát trực tiếp</b> (Go live) trên Facebook.</li>
+          <li>Khi xong: <b>kết thúc trên Facebook trước</b>, rồi mới dừng OBS hoặc Larix.</li>
+        </ol>
+        <p class="ghi-chu">Trang này không nhúng video Facebook vì buổi phát thử chỉ để mình tôi xem.
+          Khóa phát Facebook được cất riêng trên máy chủ, không hiện ở trang này hay ở mục Thống kê.</p>
+        <a class="nut" href="https://www.facebook.com/live/producer" target="_blank" rel="noopener">Mở Facebook Live Producer ↗</a>
+      </details>
+    </section>
+
+    <!-- ============================================================
+         MỤC 3 · BẢN GHI                       (Khối 5 · chức năng 10)
+         ============================================================ -->
+    <section class="muc" id="muc-ban-ghi" role="tabpanel" hidden>
+      <div class="dau-muc">
+        <h1>Bản ghi</h1>
+        <button class="nut" type="button" id="nut-tai-lai-ban-ghi">Tải lại danh sách</button>
+      </div>
+      <p class="gioi-thieu">Máy chủ tự ghi lại mỗi buổi phát trực tiếp.
+        Bấm <b>▶ Xem</b> để xem lại ngay trên trang, hoặc tải file về. <span id="dem-ban-ghi"></span></p>
+
+      <!-- Báo lỗi (ví dụ: máy chủ chưa mở thư mục /rec/ lên web) -->
+      <p class="canh-bao" id="loi-ban-ghi" hidden></p>
+
+      <!-- (a) Khung xem lại bản ghi: chỉ hiện sau khi bấm "▶ Xem" (js/5-ban-ghi.js) -->
+      <div class="khung-xem-ban-ghi" id="khung-xem-ban-ghi" hidden>
+        <div class="dau-khung-xem">
+          <span>Đang xem: <b id="ten-ban-ghi-dang-xem"></b></span>
+          <button class="nut" type="button" id="nut-dong-xem">Đóng</button>
+        </div>
+        <div class="khung-video">
+          <video id="trinh-phat-ban-ghi" controls playsinline preload="metadata"></video>
+        </div>
+      </div>
+
+      <!-- (b) Bảng danh sách bản ghi: js/5-ban-ghi.js điền vào -->
+      <div class="bang-cuon">
+        <table class="bang">
+          <thead>
+            <tr><th>Bản ghi</th><th>Dung lượng</th><th>Ghi xong lúc</th><th></th></tr>
+          </thead>
+          <tbody id="than-bang-ban-ghi"></tbody>
+        </table>
+      </div>
+
+      <!-- (c) Giải thích hai loại file -->
+      <div class="hop">
+        <p class="hop-tieu-de">Mỗi bản ghi có hai file</p>
+        <ul class="cac-buoc">
+          <li><code>.flv</code>: file gốc máy chủ ghi trong lúc phát (định dạng của RTMP).
+            Trình duyệt không phát được, cần mở bằng VLC.</li>
+          <li><code>.mp4</code>: máy chủ <b>tự tạo</b> ngay sau khi dừng phát, bằng FFmpeg
+            "đổi vỏ" từ <code>.flv</code> (không nén lại, chất lượng giữ nguyên).
+            Trình duyệt phát được, nên có nút <b>▶ Xem</b>.</li>
+        </ul>
+        <p class="ghi-chu">Mỗi lần bấm <b>Start Streaming</b> trong OBS hoặc phát từ Larix,
+          máy chủ tự tạo một bản ghi mới. Dừng phát vài giây là có bản <code>.mp4</code>.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         MỤC 4 · THỐNG KÊ                      (Khối 4 · chức năng 11)
+         ============================================================ -->
+    <section class="muc" id="muc-thong-ke" role="tabpanel" hidden>
+      <div class="dau-muc">
+        <h1>Thống kê</h1>
+        <span class="ghi-chu" id="cap-nhat-tk">Đang tải…</span>
+      </div>
+      <p class="gioi-thieu">Số liệu của máy chủ khi đang phát: có bao nhiêu kết nối,
+        chất lượng hình, tốc độ truyền.</p>
+
+      <!-- Báo lỗi (chỉ hiện khi không đọc được số liệu) -->
+      <p class="canh-bao" id="loi-tk" hidden></p>
+
+      <!-- (a) Bốn ô số tổng: js/4-thong-ke.js điền số vào -->
+      <div class="o-so">
+        <div class="the-so"><span class="the-so-nhan">Nhận vào</span><span class="the-so-gia" id="tk-vao">—</span></div>
+        <div class="the-so"><span class="the-so-nhan">Gửi đi</span><span class="the-so-gia" id="tk-ra">—</span></div>
+        <div class="the-so"><span class="the-so-nhan">Luồng đang phát</span><span class="the-so-gia" id="tk-so-luong">—</span></div>
+        <div class="the-so"><span class="the-so-nhan">Máy chủ đã chạy</span><span class="the-so-gia" id="tk-thoi-gian">—</span></div>
+      </div>
+
+      <!-- (b) Bảng các luồng (kéo ngang nếu màn hình hẹp) -->
+      <h2 class="tieu-de-nho">Các luồng trên máy chủ</h2>
+      <div class="bang-cuon">
+        <table class="bang">
+          <thead>
+            <tr>
+              <th>Luồng</th><th>Kết nối</th><th>Hình ảnh</th><th>Âm thanh</th>
+              <th>Nhận vào</th><th>Gửi đi</th><th>Đã chạy</th>
+            </tr>
+          </thead>
+          <tbody id="than-bang-luong"></tbody>
+        </table>
+      </div>
+
+      <!-- (c) Chi tiết từng kết nối. Cố ý KHÔNG có cột địa chỉ (có thể chứa khóa YouTube) -->
+      <details class="mo-rong">
+        <summary>Chi tiết từng kết nối</summary>
+        <div class="bang-cuon">
+          <table class="bang">
+            <thead>
+              <tr>
+                <th>Luồng</th><th>Vai trò</th><th>Phần mềm</th>
+                <th>Khung hình rớt</th><th>Lệch tiếng–hình</th><th>Đã kết nối</th>
+              </tr>
+            </thead>
+            <tbody id="than-bang-ket-noi"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <!-- (d) Giải thích cho người không chuyên -->
+      <details class="mo-rong">
+        <summary>Các số này nghĩa là gì?</summary>
+        <dl class="giai-thich">
+          <dt>Nhận vào / Gửi đi</dt>
+          <dd>Tốc độ dữ liệu máy chủ đang nhận (chủ yếu từ OBS) và đang gửi ra
+            (tới VLC, sang HLS, lên YouTube và Facebook nếu bật). Đơn vị Mb/s = megabit mỗi giây.
+            Ô tổng ở trên cộng cả đường chuyển nội bộ từ <code>live</code> sang <code>hls</code>,
+            nên thường gấp khoảng đôi tốc độ OBS gửi lên.</dd>
+          <dt>Vì sao <code>hls/stream</code> gửi đi 0 Kb/s?</dt>
+          <dd>Vì luồng này được cắt thành các file nhỏ để trình duyệt tải qua HTTP,
+            không gửi đi qua RTMP. Đây là điều bình thường.</dd>
+          <dt>Kết nối</dt>
+          <dd>Số kết nối RTMP vào luồng: OBS đang phát lên, đường chuyển nội bộ sang HLS,
+            đường đẩy lên YouTube, FFmpeg đẩy lên Facebook (nếu bật), và mỗi cửa sổ VLC đang xem. <b>Người xem trên trang web không được tính ở đây</b>,
+            vì trình duyệt tải video qua HTTP chứ không dùng RTMP. Số người xem trên web hiện ở
+            đầu mục <b>Trực tiếp</b> (👁 … người đang xem).</dd>
+          <dt>Các luồng <code>hls/stream_720p</code>, <code>_480p</code>, <code>_360p</code></dt>
+          <dd>Bản 720p, 480p, 360p do FFmpeg trên máy chủ nén lại từ luồng OBS gửi lên,
+            để người xem trên web chọn được chất lượng livestream. Chỉ có khi máy chủ bật chức năng này.</dd>
+          <dt>Hình ảnh</dt>
+          <dd>Kích thước khung hình, số khung hình mỗi giây (fps), chuẩn nén và tốc độ của phần hình.</dd>
+          <dt>Âm thanh</dt>
+          <dd>Chuẩn nén âm thanh, tần số lấy mẫu (kHz), số kênh và tốc độ của phần tiếng.</dd>
+          <dt>Khung hình rớt</dt>
+          <dd>Số khung hình bị bỏ vì mạng không kịp. Bằng 0 là tốt.</dd>
+          <dt>Lệch tiếng–hình</dt>
+          <dd>Chênh lệch thời gian giữa tiếng và hình, tính bằng mili giây.</dd>
+        </dl>
+        <p class="ghi-chu">Số liệu lấy từ trang <code>/stat</code> của nginx-rtmp, tự cập nhật
+          mỗi 5 giây khi đang mở mục này.</p>
+      </details>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       PHẦN 3 · CHÂN TRANG                                 (Khối 1)
+       ============================================================ -->
+  <footer class="chan-trang">
+    Đồ án Project 3 · Xây dựng hệ thống Streaming · NT536, UIT
+  </footer>
+
+  <!-- ============================================================
+       CÁC FILE "BỘ NÃO" (chạy theo thứ tự từ trên xuống)
+       ============================================================ -->
+  <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+  <!-- "?v=…" là số phiên bản, đổi cùng lúc với số ở đầu trang -->
+  <script src="js/1-chung.js?v=20261221a"></script>
+  <script src="js/2-video-co-san.js?v=20261221a"></script>
+  <script src="js/3-truc-tiep.js?v=20261221a"></script>
+  <script src="js/4-thong-ke.js?v=20261221a"></script>
+  <script src="js/5-ban-ghi.js?v=20261221a"></script>
+</body>
+</html>

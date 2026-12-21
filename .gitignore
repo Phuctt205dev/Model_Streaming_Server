@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------
+#  KHÔNG BAO GIỜ đưa lên git
+# ---------------------------------------------------------------
+
+# File chứa khóa luồng YouTube/Facebook (bản thật nằm trên máy chủ, quyền 600).
+# Các file mẫu *.conf.example vẫn được đưa lên vì không khớp mẫu này.
+*-push.conf
+*.key
+.env
+
+# Tài liệu môn học của giảng viên (không đăng công khai)
+Project3.pdf
+
+# Video, bản ghi, HLS (nặng, có thể có hình người khác)
+*.mp4
+*.mov
+*.flv
+*.ts
+*.m3u8
+*.zip
+
+# Nhật ký làm việc và báo cáo môn học (thông tin cá nhân, chỉ giữ trên máy)
+STREAMING_PROJECT_WORKLOG.md
+bao-cao/
+
+# Ảnh chụp màn hình thô (kiểm tra che khóa / mặt người trước khi thêm vào repo)
+anh-tho/
+
+# ---------------------------------------------------------------
+#  Rác của hệ điều hành / trình soạn thảo / công cụ AI
+# ---------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.claude/
+*.bak
+*.tmp
+__pycache__/
