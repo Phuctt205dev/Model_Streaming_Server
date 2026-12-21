@@ -1,108 +1,115 @@
-# Hệ thống Streaming (NT536 · Project 3)
+<div align="center">
 
-Máy chủ phát video tự dựng trên Ubuntu bằng **Nginx + nginx-rtmp-module**: phát video có sẵn, nhận livestream từ máy tính và điện thoại, phát lại lên YouTube và Facebook, tự đổi chất lượng theo mạng, ghi hình và hiện số liệu thống kê. Tất cả gom vào **một trang web tiếng Việt** tên **Luồng**: bố cục quen thuộc của trang xem video (thanh mục bên trái, video lớn + thư viện bên cạnh), nền tối có nút đổi sang sáng, tự xếp lại trên điện thoại. Mục **Hướng dẫn** gom mọi cách dùng (xem, phát từ OBS/điện thoại, YouTube/Facebook, bản ghi, số liệu) kèm sơ đồ và từ điển nhỏ cho người mới.
+# HỆ THỐNG STREAMING "LUỒNG"
 
-Đồ án môn Công nghệ Truyền thông Đa phương tiện (NT536, UIT).
+**Đồ án Project 3, môn Công nghệ Truyền thông Đa phương tiện (NT536.R11)**<br>
+Trường Đại học Công nghệ Thông tin, Đại học Quốc gia Thành phố Hồ Chí Minh
+
+</div>
 
 ---
 
-## Chức năng
+## I. Giới thiệu
 
-| # | Chức năng | Cách làm |
-|---|---|---|
-| 1 | Xem video có sẵn qua RTMP | `application vod` → VLC |
-| 2 | Xem video có sẵn qua HLS | FFmpeg cắt sẵn `.m3u8`/`.ts` → Video.js |
-| 3 | Xem livestream qua HLS | `live` → `hls` (đoạn 3 giây) → Video.js |
-| 4 | Livestream từ camera | Webcam (OBS); camera điện thoại (Larix: SRT → OBS, hoặc RTMP thẳng) |
-| 5 | Livestream từ phần mềm | OBS Studio → `rtmp://<máy chủ>:1935/live` |
-| 6 | Phát lại lên YouTube Live | `push` sang YouTube; xem nhúng ngay trên trang |
-| 7 | Phát lại lên Facebook Live | `exec_push` gọi FFmpeg → RTMPS |
-| 8 | Tự chọn độ phân giải | 3 mức 720p/480p/360p + `master.m3u8`; nút chọn trên trang |
-| 9 | Độ phân giải theo mạng | Chế độ "Tự động" của Video.js (VHS) |
-| 10 | Ghi lại livestream | `record` → `.flv`, tự đổi sang `.mp4`; xem ngay trên web |
-| 11 | Thống kê khi stream | Đọc `/stat` (XML) bằng JavaScript, không lộ khóa luồng |
-| 12 | Chức năng khác | Nhận hình SRT từ điện thoại · xem từ xa qua Tailscale · xem bản ghi trên web · tua lại livestream 10 phút · trang tự báo "Đang phát" · **livestream nhiều chất lượng** (FFmpeg `exec_push` + `hls_variant`) · **đếm người đang xem** · **thư viện nhiều video có ảnh thu nhỏ** |
+Ngày nay, xem phim trực tuyến hay xem phát trực tiếp đã trở nên rất quen thuộc. Khi ta xem một video trên mạng, máy tính không tải hết cả file rồi mới phát, mà nhận video thành từng phần nhỏ và phát dần. Cách truyền "vừa tải vừa xem" này được gọi là streaming.
 
-## Kiến trúc
+Streaming có hai hình thức chính. Thứ nhất là video có sẵn (VOD): video đã được lưu trên máy chủ, người xem mở lúc nào cũng xem được từ đầu. Thứ hai là phát trực tiếp (livestream): hình ảnh được ghi tới đâu thì người xem nhận được tới đó.
 
-```
- Màn hình / webcam ─► OBS ───RTMP──┐
- Điện thoại (Larix) ─SRT─► OBS ────┤     nginx + nginx-rtmp (Ubuntu, VMware)
- Điện thoại (Larix) ───RTMP────────┴──►  live ─┬─ ghi hình /var/rec (.flv → .mp4)
-                                               ├─ hls ─► /var/hls/live ─HTTP─► Trình duyệt (Video.js)
-                                               ├─ FFmpeg ─► hls: bản 720p/480p/360p ─► /live/stream.m3u8
-                                               ├─ YouTube Live (RTMP)
-                                               └─ FFmpeg ─► Facebook Live (RTMPS)
-                                         vod ──────────────────────────RTMP──► VLC
-                                         HTTP :80: trang web · /vod/ · /live/ · /rec/ · /stat · /dem-xem
-                                         dem_nguoi_xem.py (systemd) ─► /so-lieu/nguoi-xem.json
-```
+Đồ án này xây dựng **Luồng**, một hệ thống streaming thu nhỏ chạy trên máy chủ Ubuntu. Mục tiêu là hiểu được một video đi từ người phát tới người xem như thế nào, và tự tay dựng lại từng khâu của quá trình đó.
 
-| Thành phần | Phiên bản |
-|---|---|
-| Hệ điều hành máy chủ | Ubuntu Server 24.04.5 LTS (máy ảo VMware, mạng NAT) |
-| Máy chủ | nginx 1.18.0 + [nginx-rtmp-module](https://github.com/arut/nginx-rtmp-module) (build từ mã nguồn, OpenSSL 1.1.1s) |
-| Xử lý video | FFmpeg 6.1.1 |
-| Phát lên | OBS Studio 33.0.1 · Larix Broadcaster |
-| Xem | Video.js 8.10.0 (trình duyệt) · VLC |
+## II. Chức năng
 
-## Cấu trúc thư mục
+1. Xem video có sẵn trên trình duyệt hoặc bằng phần mềm VLC. Trang web có thư viện gồm bốn phim ngắn, mỗi phim có ảnh thu nhỏ.
+2. Phát trực tiếp từ máy tính bằng phần mềm OBS Studio, hoặc từ điện thoại bằng ứng dụng Larix Broadcaster.
+3. Chọn chất lượng hình 720p, 480p, 360p, hoặc để hệ thống tự chọn theo tốc độ mạng của người xem.
+4. Phát lại buổi livestream lên YouTube và Facebook cùng lúc.
+5. Tự động ghi lại các buổi phát để xem lại sau.
+6. Đếm số người đang xem buổi phát.
+7. Hiển thị số liệu của máy chủ trong lúc phát, như tốc độ truyền, độ phân giải, số khung hình bị rớt.
 
-```
-.
-├── README.md
-├── .gitignore
-└── goc/                          ← mã nguồn trang web
-    ├── HUONG_DAN.md              ← hướng dẫn thư mục, cách đưa lên máy chủ
-    ├── index.html                ← trang chính "Luồng": 5 mục Video · Trực tiếp · Bản ghi · Thống kê · Hướng dẫn
-    ├── css/giao-dien.css
-    ├── js/                       ← mỗi mục một file (1-chung … 5-ban-ghi)
-    ├── may-chu/                  ← cấu hình nginx (rec-location.conf, nginx-tham-khao.conf, mẫu *-push.conf.example),
-    │                               chức năng mở rộng (abr-*.conf, dem-xem-location.conf, dem_nguoi_xem.py,
-    │                               dem-nguoi-xem.service, tao-thu-vien.sh, thu-abr.sh)
-    └── trang-cu/                 ← các trang thử nghiệm ban đầu, bản giao diện trước 22/12 (giao-dien-21-12/)
-```
+Tất cả chức năng được gom vào một trang web tiếng Việt. Trang có mục Hướng dẫn riêng dành cho người mới sử dụng.
 
-## Cài đặt và sử dụng
+## III. Kiến trúc hệ thống
 
-Trang web là **HTML/CSS/JavaScript thuần**, không cần build. Mở file trực tiếp trên máy sẽ **không** phát được video: phải chép lên máy chủ.
+![Sơ đồ kiến trúc hệ thống Luồng](anh/kien-truc.png)
 
-1. Gửi thư mục `goc/` lên máy chủ rồi chép vào `/var/www/html/` (lệnh cụ thể: [`goc/HUONG_DAN.md`](goc/HUONG_DAN.md) mục 4 và 6).
-2. Mở `http://<IP máy chủ>/`.
-3. Phát thử: OBS → Settings → Stream → Custom, Server `rtmp://<IP máy chủ>:1935/live`, Stream Key `stream`.
+Hệ thống gồm ba phần.
 
-Cài các chức năng mở rộng (nhiều chất lượng cho livestream, đếm người xem, thư viện video) và cách dùng: [`goc/HUONG_DAN.md`](goc/HUONG_DAN.md) mục 8 và 9.
+1. **Người phát.** OBS Studio trên máy tính hoặc Larix Broadcaster trên điện thoại gửi hình lên máy chủ bằng giao thức RTMP. Điện thoại cũng có thể gửi hình sang OBS trước bằng giao thức SRT.
+2. **Máy chủ.** Nginx kết hợp với module nginx-rtmp nhận luồng hình, cắt thành các đoạn ngắn theo chuẩn HLS và đồng thời ghi lại thành file. FFmpeg nén thêm các bản 720p, 480p, 360p để người có mạng yếu vẫn xem được. Một chương trình nhỏ viết bằng Python đếm số người đang xem.
+3. **Người xem.** Trình duyệt tải lần lượt các đoạn HLS qua HTTP và phát liền mạch bằng thư viện Video.js. VLC nhận hình trực tiếp qua RTMP. Máy chủ cũng gửi tiếp buổi phát lên YouTube (RTMP) và Facebook (RTMPS, có mã hóa).
 
-Cấu hình máy chủ: [`goc/may-chu/nginx-tham-khao.conf`](goc/may-chu/nginx-tham-khao.conf) (toàn cảnh `nginx.conf`, có chú thích từng khối).
+Do phải cắt thành đoạn rồi mới gửi đi, hình trên trình duyệt chậm hơn thực tế khoảng 10 đến 20 giây. Đây là đặc điểm chung của chuẩn HLS.
 
-| Địa chỉ | Dùng để |
-|---|---|
-| `http://<máy chủ>/` | Trang web chung |
-| `rtmp://<máy chủ>:1935/vod/<tên file>` | Xem video có sẵn bằng VLC |
-| `rtmp://<máy chủ>:1935/live` + key `stream` | Phát livestream lên máy chủ |
-| `http://<máy chủ>/live/stream/index.m3u8` · `rtmp://<máy chủ>:1935/live/stream` | Xem livestream (trình duyệt · VLC) |
-| `http://<máy chủ>/vod/adaptive/master.m3u8` | Video có sẵn, 3 mức chất lượng |
-| `http://<máy chủ>/live/stream.m3u8` | Livestream, 3 mức chất lượng (khi bật chức năng mở rộng) |
-| `http://<máy chủ>/vod/thu-vien/danh-sach.json` | Danh sách phim của thư viện video |
+## IV. Công cụ sử dụng
 
-## An toàn
+- Hệ điều hành máy chủ: Ubuntu Server 24.04, chạy trên máy ảo VMware.
+- Máy chủ phát video: Nginx 1.18 build kèm nginx-rtmp-module.
+- Xử lý video: FFmpeg 6.1.
+- Phần mềm phát: OBS Studio, Larix Broadcaster.
+- Phần mềm xem: trình duyệt web (Video.js 8.10), VLC.
+- Trang web: HTML, CSS và JavaScript thuần, không dùng framework.
 
-- **Khóa luồng YouTube/Facebook không có trong repo.** Trên máy chủ chúng nằm ở `/etc/nginx/*-push.conf` (quyền 600); repo chỉ có file mẫu `*.conf.example`. `.gitignore` chặn `*-push.conf`.
-- Trang Thống kê **không đọc trường `address`** của `/stat`, vì với luồng đẩy đi, trường này chứa URL kèm khóa.
-- Mục Thống kê và Bản ghi chỉ cho xem từ mạng nội bộ (`allow`/`deny` của nginx).
-- Địa chỉ IP xuất hiện trong mã nguồn đều là địa chỉ mạng nội bộ.
+## V. Cấu trúc thư mục
 
-## Hạn chế
+- `goc/`: mã nguồn trang web (`index.html`, `css/`, `js/`).
+- `goc/may-chu/`: file cấu hình Nginx và các script chạy trên máy chủ.
+- `goc/HUONG_DAN.md`: hướng dẫn chi tiết cách đưa trang web lên máy chủ và cài đặt từng phần.
+- `anh/`: sơ đồ kiến trúc (file `.drawio` mở được bằng draw.io để chỉnh sửa).
 
-- Ai kết nối được cổng 1935 cũng phát lên được (chưa có khóa phát). Hướng khắc phục: `on_publish`.
-- Livestream trên web chậm khoảng 10–20 giây (bản chất HLS).
-- Trang tải Video.js từ CDN nên máy xem cần Internet.
-- Safari trên iPhone không chọn tay được chất lượng (trình duyệt tự chọn).
-- Livestream nhiều chất lượng cần CPU nén lại hình theo thời gian thực (3 bản cùng lúc).
-- Số người đang xem là ước lượng: tính theo tab trình duyệt đang phát video, cập nhật chậm khoảng 10–30 giây.
+Khóa phát YouTube và Facebook không được đưa lên kho mã này. Thư mục `goc/may-chu/` chỉ chứa file mẫu.
 
-## Giấy phép và ghi công
+## VI. Hướng dẫn chạy thử
 
-- Phim mẫu **Big Buck Bunny**: © Blender Foundation, giấy phép [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), nguồn https://download.blender.org/peach/bigbuckbunny_movies/
-- Thư viện video (tải về máy chủ bằng `tao-thu-vien.sh`, không nằm trong repo): **Sintel** (trailer) © Blender Foundation | durian.blender.org, CC BY 3.0 · **Tears of Steel** (CC) Blender Foundation | mango.blender.org, CC BY 3.0 · **Elephants Dream** © Blender Foundation | orange.blender.org, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/)
-- [Video.js](https://videojs.com) (Apache-2.0) · [nginx](https://nginx.org) (BSD-2-Clause) · [nginx-rtmp-module](https://github.com/arut/nginx-rtmp-module) (BSD-2-Clause) · [FFmpeg](https://ffmpeg.org)
+1. Chuẩn bị một máy Ubuntu đã cài Nginx kèm nginx-rtmp-module.
+2. Cấu hình Nginx theo file `goc/may-chu/nginx-tham-khao.conf`.
+3. Chép thư mục `goc/` vào thư mục web của Nginx, rồi mở địa chỉ máy chủ trên trình duyệt.
+4. Để phát thử, mở OBS Studio, vào Settings, chọn Stream, chọn dịch vụ Custom. Ô Server điền `rtmp://<địa chỉ máy chủ>:1935/live`, ô Stream Key điền `stream`, sau đó bấm Start Streaming.
+
+Các bước đầy đủ được trình bày trong `goc/HUONG_DAN.md`.
+
+## VII. Hạn chế
+
+- Hệ thống được xây dựng cho mục đích học tập, chưa phù hợp để phục vụ số lượng lớn người dùng.
+- Chưa có bước xác thực người phát: ai kết nối được tới máy chủ đều có thể phát lên.
+- Trang web cần kết nối Internet để tải thư viện Video.js.
+- Việc nén ba mức chất lượng cùng lúc cho livestream tốn nhiều tài nguyên CPU của máy chủ.
+
+## VIII. Lời cảm ơn
+
+Em xin gửi lời cảm ơn chân thành đến cô ThS. Đỗ Thị Hương Lan, giảng viên môn Công nghệ Truyền thông Đa phương tiện, đã tận tình hướng dẫn và cung cấp tài liệu trong suốt quá trình thực hiện đồ án. Những kiến thức cô truyền đạt trên lớp là nền tảng để em hiểu và tự xây dựng được hệ thống này.
+
+Do thời gian và kiến thức còn hạn chế, đồ án khó tránh khỏi thiếu sót. Em rất mong nhận được những góp ý của cô để đồ án được hoàn thiện hơn.
+
+## IX. Nguồn tham khảo
+
+**Tài liệu kỹ thuật**
+
+1. nginx-rtmp-module, mã nguồn và mô tả các chỉ thị cấu hình. https://github.com/arut/nginx-rtmp-module
+2. Tài liệu chính thức của Nginx (các module autoindex, access, log, headers). https://nginx.org/en/docs/
+3. R. Pantos, W. May, *RFC 8216: HTTP Live Streaming*, 2017. https://www.rfc-editor.org/info/rfc8216
+4. FFmpeg Formats Documentation, phần HLS muxer. https://ffmpeg.org/ffmpeg-formats.html
+5. FFmpeg Filters Documentation. https://ffmpeg.org/ffmpeg-filters.html
+6. Video.js HTTP Streaming (VHS). https://github.com/videojs/http-streaming
+7. systemd.service, trang hướng dẫn của systemd. https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html
+8. YouTube IFrame Player Parameters. https://developers.google.com/youtube/player_parameters
+9. Chrome for Developers, *Removing XSLT for a more secure browser*. https://developer.chrome.com/docs/web-platform/deprecating-xslt
+
+**Phần mềm**
+
+10. Nginx. https://nginx.org
+11. FFmpeg. https://ffmpeg.org
+12. Video.js. https://videojs.com
+13. OBS Studio. https://obsproject.com
+14. VLC media player. https://www.videolan.org
+15. Larix Broadcaster (App Store).
+16. draw.io, dùng để vẽ sơ đồ kiến trúc. https://www.drawio.com
+
+**Phim mẫu** (phim mở của Blender Foundation, dùng theo giấy phép Creative Commons)
+
+17. *Big Buck Bunny*, © Blender Foundation, giấy phép CC BY 3.0. https://download.blender.org/peach/bigbuckbunny_movies/
+18. *Sintel* (trailer), © Blender Foundation | durian.blender.org, giấy phép CC BY 3.0. https://durian.blender.org/sharing/
+19. *Elephants Dream*, © Blender Foundation | orange.blender.org, giấy phép CC BY 2.5. https://orange.blender.org/
+20. *Tears of Steel*, (CC) Blender Foundation | mango.blender.org, giấy phép CC BY 3.0. https://mango.blender.org/sharing/
+
+Các phim trong thư viện không nằm trong kho mã này. Script `goc/may-chu/tao-thu-vien.sh` tải phim về máy chủ từ https://download.blender.org/ khi cài đặt.
