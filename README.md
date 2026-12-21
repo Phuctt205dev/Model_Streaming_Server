@@ -3,7 +3,15 @@
 # HỆ THỐNG STREAMING "LUỒNG"
 
 **Đồ án Project 3, môn Công nghệ Truyền thông Đa phương tiện (NT536.R11)**<br>
+Khoa Mạng máy tính và Truyền thông<br>
 Trường Đại học Công nghệ Thông tin, Đại học Quốc gia Thành phố Hồ Chí Minh
+
+Giảng viên hướng dẫn: ThS. Đỗ Thị Hương Lan
+
+**Nhóm 06**<br>
+Trương Trọng Phúc<br>
+Lê Anh Quân<br>
+Phạm Tân Thành Nam
 
 </div>
 
@@ -77,9 +85,9 @@ Các bước đầy đủ được trình bày trong `goc/HUONG_DAN.md`.
 
 ## VIII. Lời cảm ơn
 
-Em xin gửi lời cảm ơn chân thành đến cô ThS. Đỗ Thị Hương Lan, giảng viên môn Công nghệ Truyền thông Đa phương tiện, đã tận tình hướng dẫn và cung cấp tài liệu trong suốt quá trình thực hiện đồ án. Những kiến thức cô truyền đạt trên lớp là nền tảng để em hiểu và tự xây dựng được hệ thống này.
+Nhóm em xin gửi lời cảm ơn chân thành đến cô ThS. Đỗ Thị Hương Lan, giảng viên môn Công nghệ Truyền thông Đa phương tiện, đã tận tình hướng dẫn và cung cấp tài liệu trong suốt quá trình thực hiện đồ án. Những kiến thức cô truyền đạt trên lớp là nền tảng để nhóm em hiểu và tự xây dựng được hệ thống này.
 
-Do thời gian và kiến thức còn hạn chế, đồ án khó tránh khỏi thiếu sót. Em rất mong nhận được những góp ý của cô để đồ án được hoàn thiện hơn.
+Do thời gian và kiến thức còn hạn chế, đồ án khó tránh khỏi thiếu sót. Nhóm em rất mong nhận được những góp ý của cô để đồ án được hoàn thiện hơn.
 
 ## IX. Nguồn tham khảo
 
